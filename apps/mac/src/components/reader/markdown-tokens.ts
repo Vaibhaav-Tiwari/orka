@@ -55,14 +55,14 @@ export function tokenizeMarkdown(source: string): Token[][] {
         ];
       return [{ kind: "string", text: line }];
     }
-    const fenceMatch = /^\s*(`{3,}|~{3,})(.*)$/.exec(line);
+    const fenceMatch = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
     if (fenceMatch) {
       const [, marker, rest] = fenceMatch;
       if (fence === null) fence = marker;
       else if (
         marker[0] === fence[0] &&
         marker.length >= fence.length &&
-        !rest.trim()
+        /^[ \t]*$/.test(rest)
       )
         fence = null;
       else return [{ kind: "text", text: line }];

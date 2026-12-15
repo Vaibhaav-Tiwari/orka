@@ -191,6 +191,16 @@ await test("markdown tinting closes a fence only with its own marker", () => {
   assert.deepEqual(tilde.slice(1, 3), [code("```"), code("- item")]);
   assert.deepEqual(tilde[3], [{ kind: "punct", text: "~~~~" }]);
   assert.equal(tilde[4][0].kind, "punct");
+  const indented = tokenizeMarkdown(
+    "~~~\n    ~~~\n~~~\u00a0\n# still code\n   ~~~\t\n# Title",
+  );
+  assert.deepEqual(indented.slice(1, 4), [
+    code("    ~~~"),
+    code("~~~\u00a0"),
+    code("# still code"),
+  ]);
+  assert.deepEqual(indented[4], [{ kind: "punct", text: "   ~~~\t" }]);
+  assert.equal(indented[5][2].kind, "heading");
 });
 
 await test("binary changes use file identities and have no invented line counts", () => {
