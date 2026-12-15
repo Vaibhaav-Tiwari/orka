@@ -35,7 +35,7 @@ export function tokenizeMarkdown(source: string): Token[][] {
   const lines =
     source === "" ? [""] : source.replace(/\r?\n$/, "").split(/\r\n|\n/);
   let frontmatter = false;
-  let fence: string | null = null;
+  let fence: { marker: string; indented: boolean } | null = null;
   return lines.map((line, index) => {
     if (index === 0 && /^\uFEFF?---\s*$/.test(line)) {
       frontmatter = true;
@@ -55,13 +55,16 @@ export function tokenizeMarkdown(source: string): Token[][] {
         ];
       return [{ kind: "string", text: line }];
     }
-    const fenceMatch = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    const fenceMatch = /^([ \t]*)(`{3,}|~{3,})(.*)$/.exec(line);
     if (fenceMatch) {
-      const [, marker, rest] = fenceMatch;
-      if (fence === null) fence = marker;
+      const [, indent, marker, rest] = fenceMatch;
+      const indented = !/^ {0,3}$/.test(indent);
+      if (fence === null) fence = { marker, indented };
       else if (
-        marker[0] === fence[0] &&
-        marker.length >= fence.length &&
+        // Keep recognizing indented fences in list examples in the raw view.
+        (fence.indented || !indented) &&
+        marker[0] === fence.marker[0] &&
+        marker.length >= fence.marker.length &&
         /^[ \t]*$/.test(rest)
       )
         fence = null;
