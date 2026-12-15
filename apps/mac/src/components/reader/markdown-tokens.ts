@@ -61,7 +61,6 @@ export function tokenizeMarkdown(source: string): Token[][] {
       const indented = !/^ {0,3}$/.test(indent);
       if (fence === null) fence = { marker, indented };
       else if (
-        // Keep recognizing indented fences in list examples in the raw view.
         (fence.indented || !indented) &&
         marker[0] === fence.marker[0] &&
         marker.length >= fence.marker.length &&
